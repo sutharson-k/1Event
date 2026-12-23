@@ -1,0 +1,23 @@
+# Data Store schema (source of truth). One table per line:  Table: column=type[flags] ...
+# Types: vN varchar(N), t text, e encrypted text, i int, b bigint, f boolean, d double.
+# Flags: ! mandatory, * unique, ? search index. Times are UTC epoch milliseconds in bigint columns.
+# *_id columns hold the parent row's ROWID, except user_id, which holds the Catalyst user ID.
+Departments: code=v50!* name=v120! description=t display_order=i active=f!
+UserProfiles: user_id=v40!* email=v254!* full_name=v150 register_number=v40 department_id=b study_year=i section_name=v10 mobile=e created_at=b
+RoleAssignments: assignment_key=v120!* user_id=v40! email=v254! role_name=v30! department_id=b active=f! granted_by=v40 created_at=b
+Events: title=v200!? description=t department_id=b! category=v50!? event_type=v30 publication_status=v20! cancelled=f! starts_at=b! ends_at=b! venue=v200? meeting_link=t reg_opens_at=b! reg_closes_at=b! capacity=i! eligibility=t participation=v20! team_min=i team_max=i contact=t instructions=t featured=f! certificate_enabled=f! cancel_until=b poster_media_id=b form_version_id=b review_note=t created_by=v40 created_at=b updated_at=b
+EventCoordinators: assignment_key=v120!* event_id=b! user_id=v40! created_at=b
+EventMedia: event_id=b! kind=v20! object_key=v255!* thumb_key=v255 display_key=v255 content_type=v60 width=i height=i caption=v255 alt_text=v255 display_order=i is_cover=f! approval_status=v20! uploaded_by=v40 created_at=b
+SlideshowSettings: slideshow=v30!* autoplay=f! interval_ms=i! updated_by=v40 updated_at=b
+SlideshowItems: item_key=v120!* slideshow=v30! event_id=b! media_id=b display_order=i focal_x=d focal_y=d caption=v200 visible_from=b visible_until=b
+FormDefinitions: event_id=b!* draft_fields=t latest_version=i updated_at=b
+FormVersions: version_key=v80!* event_id=b! version_number=i! fields_json=t! published_by=v40 created_at=b
+FormResponses: registration_code=v40!* form_version_id=b! answers=t! created_at=b
+Registrations: registration_code=v40!* event_id=b! user_id=v40! active_key=v120!* seat_key=v120!* idempotency_key=v160!* team_id=b status=v20! created_at=b cancelled_at=b
+Teams: team_key=v200!* event_id=b! team_name=v120! leader_id=v40! created_at=b
+TeamMembers: member_key=v120!* team_id=b! event_id=b! user_id=v40! status=v20! created_at=b
+Attendance: registration_code=v40!* event_id=b! user_id=v40! status=v20! marked_by=v40 marked_at=b
+Notifications: dedupe_key=v200!* user_id=v40! event_id=b kind=v40! title=v200! body=t read_at=b delivery_status=v20! attempts=i created_at=b
+Certificates: certificate_code=v60!* registration_code=v40!* user_id=v40! event_id=b! object_key=v255 status=v20! issued_at=b
+AuditLogs: actor_id=v40! actor_role=v30 action=v60! entity_type=v40 entity_id=v60 department_id=b detail=t request_id=v40 created_at=b!
+CollegeSettings: setting_key=v80!* setting_value=t is_public=f! updated_by=v40 updated_at=b
