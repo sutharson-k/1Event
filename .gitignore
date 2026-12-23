@@ -10,3 +10,5 @@ backend/build/
 .build/
 *.log
 .catalyst/
+!client/.env.production
+!client/.catalyst/

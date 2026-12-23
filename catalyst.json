@@ -1,12 +1,23 @@
 {
   "functions": {
     "source": "functions",
-    "targets": ["signup_validation", "notifications", "reminders", "certificates"]
+    "targets": [
+      "signup_validation",
+      "notifications",
+      "reminders",
+      "certificates"
+    ]
   },
   "appsail": [
     {
       "source": "backend",
       "name": "eventhub-api"
+    }
+  ],
+  "slate": [
+    {
+      "name": "eventhub",
+      "source": "client"
     }
   ]
 }

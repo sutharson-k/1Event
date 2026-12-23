@@ -8,8 +8,12 @@ import re
 import time
 from datetime import datetime, timedelta, timezone
 
-import zcatalyst_sdk
-from zcatalyst_sdk.exceptions import CatalystAPIError
+# The SDK reads this once, on import, and defaults to the US storage domain. Its name is reserved,
+# so it can't be set as a function environment variable.
+os.environ.setdefault("X_ZOHO_STRATUS_RESOURCE_SUFFIX", ".zohostratus.in")
+
+import zcatalyst_sdk  # noqa: E402
+from zcatalyst_sdk.exceptions import CatalystAPIError  # noqa: E402
 
 log = logging.getLogger()
 
