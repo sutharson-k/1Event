@@ -4,7 +4,7 @@
 	"stack": "python_3_12",
 	"env_variables": {
 		"APP_ENV": "development",
-		"ALLOWED_ORIGINS": "http://localhost:5173",
+		"STRATUS_BUCKET": "rmkcet-eventhub-media",
 		"DIAGNOSTICS": "0"
 	},
 	"memory": 512,

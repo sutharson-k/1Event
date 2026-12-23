@@ -1,0 +1,10 @@
+{
+	"deployment": {
+		"name": "notifications",
+		"stack": "python_3_12",
+		"type": "event"
+	},
+	"execution": {
+		"main": "main.py"
+	}
+}

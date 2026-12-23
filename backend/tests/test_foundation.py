@@ -50,6 +50,8 @@ def test_event_access_by_role():
         assert err.value.status == 404
     store.insert("EventCoordinators", {"assignment_key": f"{event['id']}:9", "event_id": event["id"], "user_id": "9"})
     assert load_event(actor("coordinator", 1), store, event["id"], "attendance")
+    with pytest.raises(ApiError):  # assigned, but coordinates another department
+        load_event(actor("coordinator", 2), store, event["id"], "view")
     with pytest.raises(ApiError) as err:
         load_event(actor("coordinator", 1), store, event["id"], "publish")
     assert err.value.status == 403
@@ -61,3 +63,12 @@ def test_status_boundaries():
     assert [status.registration(event, 0, t) for t in (99, 100, 899, 900)] == ["not_yet_open", "open", "open", "closed"]
     assert status.registration(event, 2, 500) == "full"
     assert status.registration({**event, "cancelled": True}, 0, 500) == "closed"
+
+
+def test_oversized_uploads_are_refused_before_they_are_read():
+    from fastapi.testclient import TestClient
+
+    from app.main import app
+
+    r = TestClient(app).post("/api/v1/admin/events/1/media", content=b"x", headers={"Content-Length": "99999999"})
+    assert (r.status_code, r.json()["error"]["code"]) == (413, "too_large")

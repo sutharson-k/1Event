@@ -42,7 +42,7 @@ Backend A:
 - `GET|POST /admin/events`, `GET|PATCH /admin/events/{id}`, `POST /admin/events/{id}/{submit|publish|reject|cancel|archive}`; `PUT /admin/events/{id}/coordinators` `{ userIds }`
 - `POST /admin/events/{id}/media` (multipart `kind`, `file`), `GET /admin/media?eventId&status`, `PATCH|DELETE /admin/media/{id}`, `POST /admin/media/{id}/{approve|reject|unpublish}`, `PUT /admin/events/{id}/media/order` `{ ids }`
 - `GET|PUT /admin/slideshows/{hero|past}` `{ autoplay, intervalMs, items: [{ eventId, mediaId, caption, focalX, focalY, visibleFrom, visibleUntil }] }`
-- `GET|POST /admin/staff`, `PATCH /admin/staff/{assignmentId}`; `POST|PATCH /admin/departments[/{id}]`; `GET|PUT /admin/settings`; `GET /admin/audit`
+- `GET|POST /admin/staff`, `PATCH /admin/staff/{assignmentId}`; `GET|POST|PATCH /admin/departments[/{id}]` (GET includes inactive ones, super admin only); `GET|PUT /admin/settings`; `GET /admin/audit`
 Backend B:
 - `GET|PUT /admin/events/{id}/form` (draft `{ fields }`), `POST /admin/events/{id}/form/publish`
 - `GET /admin/events/{id}/registrations`, `GET /admin/events/{id}/registrations.csv`

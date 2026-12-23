@@ -74,7 +74,7 @@ def require_department(actor: Actor, department_id: int | None) -> None:
 def can_on_event(actor: Actor, store: Store, event: Row, action: Action) -> bool:
     if actor.manages(event["department_id"]):
         return True
-    if action not in _COORDINATOR_ACTIONS or not any(g.role == COORDINATOR for g in actor.grants):
+    if action not in _COORDINATOR_ACTIONS or int(event["department_id"]) not in actor.departments(COORDINATOR):
         return False
     if store.one("EventCoordinators", [("assignment_key", "=", f"{event['id']}:{actor.user_id}")]) is None:
         return False

@@ -9,9 +9,12 @@ from starlette.exceptions import HTTPException
 
 from app.config.settings import get_settings
 from app.errors import ApiError
-from app.routers import system
+from app.routers import (
+    admin_events, admin_media, admin_org, admin_registrations, admin_reports, public, student, system,
+)
 
 log = logging.getLogger("eventhub")
+MAX_BODY = 11 * 1024 * 1024  # a 10 MB image plus the form around it
 app = FastAPI(title="RMKCET Event Hub API", version="0.1.0", openapi_url="/api/v1/openapi.json", docs_url="/api/v1/docs")
 
 
@@ -40,7 +43,11 @@ async def invalid(request: Request, err: RequestValidationError):
 async def request_id(request: Request, call_next):
     request.state.request_id = uuid.uuid4().hex
     try:
-        response = await call_next(request)
+        length = request.headers.get("content-length", "0")
+        if not length.isdigit() or int(length) > MAX_BODY:
+            response = _error(request, 413, "too_large", "Files can be up to 10 MB.")
+        else:
+            response = await call_next(request)
     except Exception:
         log.exception("unhandled request_id=%s path=%s", request.state.request_id, request.url.path)
         response = _error(request, 500, "server_error", "Something went wrong. Please try again.")
@@ -49,11 +56,13 @@ async def request_id(request: Request, call_next):
     return response
 
 
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=list(get_settings().allowed_origins),
-    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
-    allow_headers=["Authorization", "Content-Type", "Idempotency-Key"],
-    expose_headers=["X-Request-ID"],
-)
-app.include_router(system.router, prefix="/api/v1")
+if get_settings().allowed_origins:
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=list(get_settings().allowed_origins),
+        allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
+        allow_headers=["Authorization", "Content-Type", "Idempotency-Key"],
+        expose_headers=["X-Request-ID"],
+    )
+for module in (system, public, student, admin_events, admin_media, admin_org, admin_registrations, admin_reports):
+    app.include_router(module.router, prefix="/api/v1")
