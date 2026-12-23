@@ -105,7 +105,7 @@ export async function showSignInFrame(elementId: string, returnPath: string): Pr
   auth.signIn(elementId, {
     service_url: returnPath,
     // Catalyst's default stylesheet fails to load on Slate; see the note in these files.
-    css_url: '/auth/signin-1.css',
+    css_url: '/auth/signin-2.css',
     is_customize_forgot_password: true,
     forgot_password_id: elementId,
     forgot_password_css_url: '/auth/password-1.css',

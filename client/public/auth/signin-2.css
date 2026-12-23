@@ -1436,3 +1436,6 @@
 .signin_box { padding: 28px 24px !important; }
 .btn { background-color: #1d4ed8 !important; color: #fff !important; }
 input:focus-visible, button:focus-visible, .btn:focus-visible { outline: 2px solid #1d4ed8 !important; outline-offset: 2px; }
+/* Catalyst pins this note to the bottom of a fixed-height box; ours grows with its content. */
+.nopassword_container { position: static !important; width: 100% !important; margin-top: 20px; padding: 16px !important; }
+.nopassword_message .blue_link { color: #1d4ed8 !important; font-weight: 600; text-decoration: underline; cursor: pointer; }
