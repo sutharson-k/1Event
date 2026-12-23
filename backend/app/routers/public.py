@@ -7,6 +7,7 @@ from app.auth.identity import current_identity
 from app.catalyst.gateway import CatalystGateway, get_gateway
 from app.errors import ApiError
 from app.permissions.policy import Actor, current_staff
+from app.repositories.cache import PublicCache, get_cache
 from app.repositories.storage import Storage, get_storage
 from app.repositories.store import Store, get_store
 from app.schemas.events import Category, RowId
@@ -68,13 +69,14 @@ def get_gallery(event_id: RowId, page: Page = 1, page_size: PageSize = 100, stor
 
 
 @router.get("/home")
-def home(store: Store = Depends(get_store)):
-    return slideshow.home(store)
+def home(store: Store = Depends(get_store), cache: PublicCache = Depends(get_cache)):
+    # Changes can take up to 30 seconds to show. Images check their own approval on every request.
+    return cache.get_or_make("home", 30, lambda: slideshow.home(store))
 
 
 @router.get("/site")
-def site(store: Store = Depends(get_store)):
-    return org.public_settings(store)
+def site(store: Store = Depends(get_store), cache: PublicCache = Depends(get_cache)):
+    return cache.get_or_make("site", 60, lambda: org.public_settings(store))
 
 
 @router.get("/media/{media_id}/{variant}", response_class=RedirectResponse)

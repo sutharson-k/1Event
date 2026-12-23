@@ -35,7 +35,7 @@ async def http_error(request: Request, err: HTTPException):
 
 @app.exception_handler(RequestValidationError)
 async def invalid(request: Request, err: RequestValidationError):
-    fields = [{"field": ".".join(map(str, e["loc"][1:])), "message": e["msg"]} for e in err.errors()]
+    fields = [{"field": ".".join(map(str, e["loc"][1:])), "message": e["msg"].removeprefix("Value error, ")} for e in err.errors()]
     return _error(request, 422, "invalid_input", "Check the highlighted fields.", fields=fields)
 
 

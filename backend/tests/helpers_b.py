@@ -33,10 +33,6 @@ class RacyStore(MemoryStore):
             raise DuplicateValue(None) from None
 
 
-def fake_cards(store, events, now):
-    return {e["id"]: {"id": e["id"], "title": e["title"]} for e in events}
-
-
 def key():
     return f"client-key-{next(_keys)}"
 

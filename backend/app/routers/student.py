@@ -3,6 +3,7 @@ from typing import Annotated, Literal
 from fastapi import APIRouter, Depends, Header, Path, Query, Response
 
 from app.auth.identity import Identity, current_student
+from app.repositories.storage import Storage, get_storage
 from app.repositories.store import Store, get_store
 from app.schemas.student import ProfileInput, RegistrationInput
 from app.services import audit, forms, notifications, profiles, registration
@@ -67,3 +68,10 @@ def read_notification(notification_id: Id, student: Student, store: Data):
 @router.get("/me/certificates")
 def my_certificates(student: Student, store: Data, page: Page = 1, page_size: PageSize = 20):
     return registration.list_certificates(store, student.user_id, page, page_size)
+
+
+@router.get("/me/certificates/{certificate_id}/file")
+def my_certificate_file(certificate_id: Id, student: Student, store: Data, response: Response,
+                        storage: Annotated[Storage, Depends(get_storage)]):
+    response.headers["Cache-Control"] = "no-store"
+    return {"url": storage.signed_url(registration.certificate_key(store, student.user_id, certificate_id), 120)}

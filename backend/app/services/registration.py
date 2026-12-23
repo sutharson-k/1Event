@@ -34,6 +34,7 @@ from app.errors import ApiError
 from app.repositories.store import DuplicateValue, Row, Store
 from app.schemas.student import TeamInput
 from app.services import audit, forms, notifications, profiles, status
+from app.services.events import event_cards
 
 log = logging.getLogger("eventhub")
 
@@ -444,15 +445,10 @@ def fetch_in(store: Store, table: str, column: str, values, extra=()) -> list[Ro
     return [r for i in range(0, len(wanted), 100) for r in store.find(table, [(column, "in", wanted[i:i + 100]), *extra])]
 
 
-def _cards(store: Store, events: list[Row], now: int) -> dict[str, dict]:
-    from app.services.events import event_cards
-    return event_cards(store, events, now)
-
-
 def views(store: Store, rows: list[Row], now: int, events: dict[str, Row] | None = None) -> list[dict]:
     if events is None:
         events = {e["id"]: e for e in fetch_in(store, "Events", "id", [r["event_id"] for r in rows])}
-    cards = _cards(store, list(events.values()), now)
+    cards = event_cards(store, list(events.values()), now)
     team_ids = [r["team_id"] for r in rows if r["team_id"]]
     teams = {t["id"]: t for t in fetch_in(store, "Teams", "id", team_ids)}
     mates = fetch_in(store, "Registrations", "team_id", team_ids, [("status", "in", [CONFIRMED, CANCELLED])])
@@ -507,10 +503,17 @@ def list_certificates(store: Store, user_id: str, page: int, page_size: int) -> 
     where = [("user_id", "=", user_id), ("status", "=", "issued")]
     rows = store.find("Certificates", where, order="-id", limit=page_size, offset=(page - 1) * page_size)
     events = {e["id"]: e for e in fetch_in(store, "Events", "id", [r["event_id"] for r in rows])}
-    cards = _cards(store, list(events.values()), audit.now_ms())
+    cards = event_cards(store, list(events.values()), audit.now_ms())
     items = [{"id": r["id"], "certificateCode": r["certificate_code"], "registrationCode": r["registration_code"],
               "event": cards[str(r["event_id"])], "issuedAt": r["issued_at"]} for r in rows if str(r["event_id"]) in cards]
     return {"items": items, "total": store.count("Certificates", where)}
+
+
+def certificate_key(store: Store, user_id: str, certificate_id: str) -> str:
+    row = store.get("Certificates", certificate_id)
+    if row is None or row["user_id"] != user_id or row["status"] != "issued" or not row["object_key"]:
+        raise ApiError(404, "certificate_not_found", "This certificate could not be found.")
+    return row["object_key"]
 
 
 # --- Calendar file ----------------------------------------------------------------------------------

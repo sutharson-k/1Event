@@ -34,7 +34,7 @@ type StaffMedia = Media & { eventId; kind: "poster"|"gallery"; approvalStatus: "
 - `GET /events/{id}/form` -> `{ versionId: string|null, fields: Field[] }`
 - `POST /events/{id}/registrations`, header `Idempotency-Key`, body `{ formVersionId, answers, team?: { name, memberEmails: string[] } }` -> Registration
 - `GET /me/registrations?tab=upcoming|ongoing|completed|cancelled`; `POST /me/registrations/{id}/cancel`; `GET /me/registrations/{id}/calendar.ics`
-- `GET /me/notifications`; `POST /me/notifications/{id}/read`; `GET /me/certificates`
+- `GET /me/notifications`; `POST /me/notifications/{id}/read`; `GET /me/certificates`; `GET /me/certificates/{id}/file` → `{url}` (valid 2 minutes)
 
 ## Staff: `/admin` (every route uses `app.permissions.policy`)
 Backend A:

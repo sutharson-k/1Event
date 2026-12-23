@@ -7,14 +7,9 @@ import pytest
 from app.repositories.memory import MemoryStore
 from app.services import audit, registration
 from app.services.attendance import safe_cell
-from tests.helpers_b import HOUR, Api, department, event, fake_cards, grant, join, student_row
+from tests.helpers_b import HOUR, Api, department, event, grant, join, student_row
 
 ADMIN, OTHER_ADMIN, COORD, LOOSE_COORD, SUPER = 101, 102, 103, 104, 105
-
-
-@pytest.fixture(autouse=True)
-def cards(monkeypatch):
-    monkeypatch.setattr(registration, "_cards", fake_cards)
 
 
 @pytest.fixture

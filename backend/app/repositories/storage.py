@@ -22,7 +22,7 @@ class CatalystStorage:
 
     @contextmanager
     def _bucket(self):
-        unavailable = ApiError(503, "storage_unavailable", "Images are unavailable. Try again shortly.")
+        unavailable = ApiError(503, "storage_unavailable", "Files are unavailable right now. Try again shortly.")
         if not self._name:
             raise unavailable
         try:

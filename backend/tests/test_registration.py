@@ -8,12 +8,7 @@ from fastapi.exceptions import RequestValidationError
 from app.errors import ApiError
 from app.repositories.memory import MemoryStore
 from app.services import audit, notifications, registration
-from tests.helpers_b import (HOUR, Api, RacyStore, department, event, fake_cards, grant, join, key, seats, student_row, who, with_form)
-
-
-@pytest.fixture(autouse=True)
-def cards(monkeypatch):
-    monkeypatch.setattr(registration, "_cards", fake_cards)
+from tests.helpers_b import (HOUR, Api, RacyStore, department, event, grant, join, key, seats, student_row, who, with_form)
 
 
 @pytest.fixture
@@ -401,3 +396,32 @@ def test_profile_email_held_by_another_account(store, dept):
     student_row(store, 7, dept, email="s1@rmkcet.ac.in")
     body = {"fullName": "Asha", "registerNumber": "1112", "departmentId": dept, "studyYear": 2, "section": "A"}
     assert Api(store)(1, "PUT", "/me/profile", json=body).status_code == 409
+
+
+@pytest.mark.parametrize("_", range(5))
+def test_lowered_capacity_holds_in_a_race(_):
+    store = RacyStore()
+    dept = department(store)
+    ev = event(store, dept, capacity=4)
+    students(store, dept, *range(1, 30))
+    for row in [join(store, u, ev) for u in range(1, 5)]:
+        if not row["seat_key"].endswith(":4"):
+            registration.cancel(store, who(row["user_id"]), row["id"])
+    ev = store.update("Events", ev["id"], {"capacity": 3})
+    assert codes(run_all([lambda u=u: join(store, u, ev) for u in range(5, 30)])) == {"ok": 2, "event_full": 23}
+    clean(store, ev)
+
+
+def test_failed_team_leaves_nothing_behind():
+    store = Broken()
+    dept = department(store)
+    ev = event(store, dept, participation="team", team_min=2, team_max=3)
+    version = with_form(store, ev, [{"key": "a", "type": "short_text", "label": "A", "required": True}])
+    students(store, dept, 1, 2, 3)
+    store.plan = ("FormResponses", "lost_reply")
+    with pytest.raises(ConnectionError):
+        join(store, 1, ev, team=("Red", [2, 3]), version=version, answers={"a": "x"})
+    for table in ("Registrations", "Teams", "FormResponses", "Notifications"):
+        assert not store.find(table)
+    # Nobody has to wait: the name and the members are free straight away.
+    assert join(store, 2, ev, team=("Red", [1, 3]), version=version, answers={"a": "x"})["status"] == "confirmed"
