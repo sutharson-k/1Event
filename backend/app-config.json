@@ -1,0 +1,12 @@
+{
+	"command": "python3 -u main.py",
+	"build_path": "build",
+	"stack": "python_3_12",
+	"env_variables": {
+		"APP_ENV": "development",
+		"ALLOWED_ORIGINS": "http://localhost:5173",
+		"DIAGNOSTICS": "0"
+	},
+	"memory": 512,
+	"scripts": {}
+}

@@ -51,6 +51,7 @@ Backend B:
 
 ## Data rules
 - `Registrations.active_key` = `{eventId}:{userId}`, `seat_key` = `{eventId}:{seat 1..capacity}`; on cancel both become `cancelled:{registration_code}[:seat]`. `idempotency_key` = `{userId}:{eventId}:{client key}`.
+- Catalyst refused 4 unique text columns on Registrations, so only `active_key` and `seat_key` are unique there. `idempotency_key` and `registration_code` are ordinary columns: look the idempotency key up before inserting, and treat an `active_key` clash as "already registered" (return the existing registration).
 - `RoleAssignments.assignment_key` = `{userId}:{role}:{departmentId or 0}`. `EventCoordinators.assignment_key` = `{eventId}:{userId}`.
 - A team uses one seat per member. The leader registers; each member must be an existing verified student profile.
 - Use `Store`, `load_event`, `audit.record`, `status`. No raw ZCQL and no direct SDK use outside repositories.

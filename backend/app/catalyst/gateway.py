@@ -15,6 +15,12 @@ from starlette.requests import Request
 from app.errors import ApiError
 
 _THREAD_STORE = "__zc_local"
+# Set by Catalyst on every AppSail request (checked live, December 2026). It forwards a
+# caller's own copies alongside, so repeats are refused and anything else is dropped.
+_PLATFORM_HEADERS = {
+    "x-zc-projectid", "x-zc-project-domain", "x-zc-project-key", "x-zc-project-secret-key", "x-zc-environment",
+    "x-zc-admin-cred-type", "x-zc-admin-cred-token", "x-zc-user-cred-type", "x-zc-user-cred-token", "x-zc-user-type",
+}
 _USER_HEADERS = {"x-zc-user-cred-type", "x-zc-user-cred-token", "x-zc-cookie", "x-zc-user-type"}
 
 
@@ -49,4 +55,4 @@ def get_gateway(request: Request) -> CatalystGateway:
     platform = [n for n in names if n.startswith("x-zc-")]
     if len(platform) != len(set(platform)):
         raise ApiError(400, "invalid_headers", "The request could not be processed.")
-    return CatalystGateway(dict(request.headers))
+    return CatalystGateway({k: v for k, v in request.headers.items() if k in _PLATFORM_HEADERS})

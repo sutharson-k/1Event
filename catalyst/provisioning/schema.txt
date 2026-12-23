@@ -1,6 +1,7 @@
 # Data Store schema (source of truth). One table per line:  Table: column=type[flags] ...
 # Types: vN varchar(N), t text, e encrypted text, i int, b bigint, f boolean, d double.
 # Flags: ! mandatory, * unique, ? search index. Times are UTC epoch milliseconds in bigint columns.
+# Catalyst caps unique varchar columns per table: 4 were refused, 2 work. Keep to 2.
 # *_id columns hold the parent row's ROWID, except user_id, which holds the Catalyst user ID.
 Departments: code=v50!* name=v120! description=t display_order=i active=f!
 UserProfiles: user_id=v40!* email=v254!* full_name=v150 register_number=v40 department_id=b study_year=i section_name=v10 mobile=e created_at=b
@@ -13,7 +14,7 @@ SlideshowItems: item_key=v120!* slideshow=v30! event_id=b! media_id=b display_or
 FormDefinitions: event_id=b!* draft_fields=t latest_version=i updated_at=b
 FormVersions: version_key=v80!* event_id=b! version_number=i! fields_json=t! published_by=v40 created_at=b
 FormResponses: registration_code=v40!* form_version_id=b! answers=t! created_at=b
-Registrations: registration_code=v40!* event_id=b! user_id=v40! active_key=v120!* seat_key=v120!* idempotency_key=v160!* team_id=b status=v20! created_at=b cancelled_at=b
+Registrations: active_key=v120!* seat_key=v120!* registration_code=v40! idempotency_key=v160! event_id=b! user_id=v40! team_id=b status=v20! created_at=b cancelled_at=b
 Teams: team_key=v200!* event_id=b! team_name=v120! leader_id=v40! created_at=b
 TeamMembers: member_key=v120!* team_id=b! event_id=b! user_id=v40! status=v20! created_at=b
 Attendance: registration_code=v40!* event_id=b! user_id=v40! status=v20! marked_by=v40 marked_at=b

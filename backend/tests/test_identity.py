@@ -85,3 +85,11 @@ def test_repeated_platform_headers_are_refused():
 def test_health_and_diagnostics_default():
     assert client.get("/api/v1/health").json()["status"] == "ok"
     assert client.get("/api/v1/diagnostics/headers").status_code == 404
+
+
+def test_headers_catalyst_does_not_set_are_dropped():
+    from starlette.requests import Request
+
+    raw = [(b"x-zc-cookie", b"stolen"), (b"cookie", b"a=b"), (b"x-zc-environment", b"Development")]
+    gateway = get_gateway(Request({"type": "http", "headers": raw}))
+    assert gateway._headers == {"x-zc-environment": "Development"}
