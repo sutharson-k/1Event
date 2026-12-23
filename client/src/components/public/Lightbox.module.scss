@@ -1,0 +1,28 @@
+.lightbox {
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: #04070f;
+  color: var(--text);
+
+  &[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
+
+  header,
+  footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    min-height: 68px;
+    padding: var(--space-3) var(--gutter);
+  }
+  header p { display: grid; min-width: 0; overflow-wrap: anywhere; line-height: 1.35; }
+  header span,
+  footer p { font-size: var(--text-sm); color: var(--text-muted); }
+  footer p { flex: 1; text-align: center; }
+}
+.stage { min-height: 0; padding-inline: var(--gutter); touch-action: pan-y; }

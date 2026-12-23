@@ -1,0 +1,80 @@
+.student {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 520px);
+  gap: var(--space-7);
+  align-items: start;
+  width: min(100% - 2 * var(--gutter), var(--page));
+  margin-inline: auto;
+  padding-top: var(--space-7);
+}
+.intro {
+  display: grid;
+  gap: var(--space-4);
+  max-width: 46ch;
+
+  p { color: var(--text-muted); }
+}
+.panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5);
+  padding: var(--space-4) var(--space-5) var(--space-5);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+/* The staff page is a single dark column in both themes, so it is not mistaken for the student one. */
+.admin {
+  display: grid;
+  min-height: calc(100dvh - var(--header-height));
+  margin-bottom: calc(-1 * var(--space-8));
+  padding: var(--space-7) var(--gutter);
+  background: linear-gradient(180deg, #0b1838, #060a16 60%);
+  color: var(--text);
+}
+.adminPanel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  align-self: start;
+  width: min(100%, 520px);
+  margin-inline: auto;
+  padding: var(--space-5);
+  border: 1px solid var(--border);
+  border-top: 4px solid var(--cyan);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+
+  h1 { font-size: var(--text-2xl); }
+  > p { color: var(--text-muted); }
+}
+
+/* Catalyst's own form has a white page, so the frame area is white in both themes. */
+.frame {
+  height: 560px;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  background: #fff;
+}
+.signedIn {
+  display: grid;
+  gap: var(--space-4);
+  padding-block: var(--space-3);
+  overflow-wrap: anywhere;
+
+  h2 { font-size: var(--text-xl); }
+}
+.form { display: grid; gap: var(--space-4); }
+.formError { padding: var(--space-3); border-radius: var(--radius-sm); background: var(--danger-bg); color: var(--danger); font-weight: 500; }
+.small {
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+
+  a { display: inline-flex; align-items: center; min-height: 44px; }
+}
+
+@media (max-width: 900px) {
+  .student { grid-template-columns: minmax(0, 1fr); gap: var(--space-5); padding-top: var(--space-5); }
+  .panel { padding-inline: var(--space-4); }
+}

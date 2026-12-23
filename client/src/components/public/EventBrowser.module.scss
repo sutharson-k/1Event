@@ -1,0 +1,18 @@
+.filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+  gap: var(--space-4);
+  margin-bottom: var(--space-5);
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  gap: var(--space-5);
+}
+.pages { margin-top: var(--space-6); }
+
+@media (max-width: 640px) {
+  .filters { grid-template-columns: 1fr 1fr; gap: var(--space-3); }
+  .filters > :first-child,
+  .filters > :nth-child(4) { grid-column: 1 / -1; }
+}

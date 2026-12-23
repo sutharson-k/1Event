@@ -90,3 +90,12 @@ Email is off until the college approves a sender. To turn it on:
 
 ## Logs
 DevOps > Logs > Application Logs, then choose the function and level. Signals has its own Logs page for deliveries. Our log lines contain row IDs, counts and error codes, never addresses or names. Useful searches: `email failed`, `signal row failed`, `certificate failed`, `run failed`, `ok=False`.
+
+## First Super Admin
+Nobody can grant themselves a role in the app, so the first Super Admin is added by a project owner, once per environment:
+1. The person signs up on the site with their college address. This creates an ordinary App User.
+2. In the console, copy their user ID from CloudScale > Authentication > User Management.
+3. Add a row to `RoleAssignments`: `assignment_key` = `{user ID}:super_admin:0`, `user_id`, `email`, `role_name` = `super_admin`, `active` = true, `granted_by` = `setup`, `created_at` = now in milliseconds. Leave `department_id` empty.
+4. Add an `AuditLogs` row with `action` = `staff.granted`.
+
+The role works only after they verify their email. They add everyone else from Staff in the dashboard.

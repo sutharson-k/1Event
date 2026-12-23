@@ -1,0 +1,31 @@
+.frame {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: #0d1426;
+}
+.blur {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: blur(18px) brightness(0.45);
+  transform: scale(1.12);
+}
+.poster {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.missing {
+  display: grid;
+  place-items: center;
+  background: linear-gradient(150deg, #10224f, #0a1226 70%);
+  color: #7eabff;
+  font-size: clamp(2.5rem, 7vw, 4rem);
+  font-stretch: 125%;
+  font-weight: 800;
+}

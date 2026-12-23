@@ -1,12 +1,20 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>client</title>
+    <meta name="description" content="Find, register for and look back at events at RMKCET." />
+    <title>RMKCET Event Hub</title>
+    <script>
+      // Apply the saved theme before the first paint. Same key as src/services/theme.ts.
+      try {
+        if (localStorage.getItem('eventhub.theme') === 'light') document.documentElement.dataset.theme = 'light'
+      } catch {}
+    </script>
   </head>
   <body>
+    <noscript>RMKCET Event Hub needs JavaScript to show events.</noscript>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
